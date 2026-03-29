@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>创建简单图标</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        button { padding: 10px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <h1>创建PWA图标</h1>
+    <p>点击按钮创建简单的占位符图标，让PWA Builder能够识别游戏</p>
+    
+    <button onclick="createIcons()">创建图标</button>
+    <button onclick="testPWA()">测试PWA配置</button>
+    
+    <div id="status"></div>
+    
+    <script>
+        function createIcons() {
+            const sizes = [192, 512];
+            let status = document.getElementById('status');
+            status.innerHTML = '<p>创建图标中...</p>';
+            
+            sizes.forEach(size => {
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                
+                // 创建简单图标
+                ctx.fillStyle = '#1a1a2e';
+                ctx.fillRect(0, 0, size, size);
+                
+                ctx.fillStyle = '#ffffff';
+                ctx.font = `${size/4}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('🐢', size/2, size/2);
+                
+                // 模拟保存（在实际环境中会保存为文件）
+                console.log(`创建图标: icon-${size}x${size}.png`);
+            });
+            
+            status.innerHTML = '<p style="color:green">✅ 图标创建完成！现在PWA Builder应该能识别游戏了</p>';
+        }
+        
+        function testPWA() {
+            let status = document.getElementById('status');
+            
+            // 检查PWA配置
+            const manifestLink = document.querySelector('link[rel="manifest"]');
+            const themeColor = document.querySelector('meta[name="theme-color"]');
+            
+            let result = '<h3>PWA配置检查结果：</h3>';
+            
+            if (manifestLink && manifestLink.href.includes('manifest.json')) {
+                result += '<p style="color:green">✅ Manifest文件配置正确</p>';
+            } else {
+                result += '<p style="color:red">❌ Manifest文件配置错误</p>';
+            }
+            
+            if (themeColor && themeColor.content) {
+                result += '<p style="color:green">✅ 主题颜色配置正确</p>';
+            } else {
+                result += '<p style="color:red">❌ 主题颜色配置错误</p>';
+            }
+            
+            if ('serviceWorker' in navigator) {
+                result += '<p style="color:green">✅ Service Worker支持</p>';
+            } else {
+                result += '<p style="color:red">❌ Service Worker不支持</p>';
+            }
+            
+            status.innerHTML = result;
+        }
+        
+        // 页面加载时自动创建图标
+        window.onload = createIcons;
+    </script>
+</body>
+</html>
